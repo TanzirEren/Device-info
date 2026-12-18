@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Device Back</string>
+    <string name="notif_channel_name">Backup Service</string>
+    <string name="notif_running">Device Back is running — backing up new photos &amp; videos</string>
+</resources>

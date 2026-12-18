@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.device.back.app.util.BackupPrefs
 import com.device.back.app.util.BotConfig
+import com.device.back.app.util.LockPrefs
 import android.content.pm.PackageManager
 
 private fun mediaPermissions(): Array<String> =
@@ -48,7 +49,15 @@ private fun mediaPermissions(): Array<String> =
 fun SettingsScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { BackupPrefs(context) }
+    val lockPrefs = remember { LockPrefs(context) }
     var deviceName by remember { mutableStateOf(prefs.deviceName) }
+    var showChangePin by remember { mutableStateOf(false) }
+
+    if (showChangePin) {
+        SetupPinScreen(lockPrefs, onDone = { showChangePin = false })
+        return
+    }
+
     var mediaGranted by remember {
         mutableStateOf(
             mediaPermissions().all {
@@ -148,6 +157,37 @@ fun SettingsScreen(onContinue: () -> Unit) {
                             cursorColor = Color.White
                         )
                     )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "App lock",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "A PIN is required every time the app is opened. " +
+                            "Clearing the app's storage from Android Settings removes " +
+                            "the PIN along with everything else — that's a normal, " +
+                            "device-owner control this app doesn't try to block.",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 12.sp
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = { showChangePin = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White.copy(alpha = 0.12f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Change PIN", color = Color.White)
+                    }
                 }
             }
 

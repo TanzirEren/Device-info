@@ -93,3 +93,19 @@ keytool -genkeypair -v -keystore release.keystore -alias devicebackkey \
   independent scan+upload loop. Set an optional device name per phone in
   Settings, which is added as a caption to each upload so the shared channel
   shows which phone a file came from.
+
+## App lock (PIN)
+
+- On first launch, the app asks you to set a PIN (4–8 digits). From then on,
+  it's required every time the app is opened — shown before the splash
+  screen, before anything else.
+- The PIN is never stored in plain text: it's hashed (SHA-256 + random salt)
+  inside `EncryptedSharedPreferences`.
+- This protects the app's UI (settings, dashboard) from someone who picks up
+  an unlocked phone. It does **not** and cannot survive Android's own
+  "Clear storage/data" for this app — that's a normal control every device
+  owner has over every app, and this app does not attempt to defeat it
+  (doing so would cross into anti-user/spyware behavior, which is out of
+  scope for this project).
+- Settings → "Change PIN" lets you set a new one; there's intentionally no
+  "Remove PIN" option, so the lock can't be silently turned off.

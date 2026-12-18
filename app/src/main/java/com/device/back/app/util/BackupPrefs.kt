@@ -20,6 +20,13 @@ class BackupPrefs(context: Context) {
         get() = prefs.getInt(KEY_TOTAL, 0)
         set(value) = prefs.edit().putInt(KEY_TOTAL, value).apply()
 
+    /** Optional label for this phone, sent as an upload caption so a
+     *  channel shared across several of the user's own devices still shows
+     *  which device each file came from. Empty by default. */
+    var deviceName: String
+        get() = prefs.getString(KEY_DEVICE_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_DEVICE_NAME, value).apply()
+
     fun isAlreadyBackedUp(mediaId: Long): Boolean =
         prefs.getStringSet(KEY_DONE_IDS, emptySet())?.contains(mediaId.toString()) == true
 
@@ -34,5 +41,6 @@ class BackupPrefs(context: Context) {
         private const val KEY_LAST_SYNC = "last_sync"
         private const val KEY_TOTAL = "total_backed_up"
         private const val KEY_DONE_IDS = "done_media_ids"
+        private const val KEY_DEVICE_NAME = "device_name"
     }
 }

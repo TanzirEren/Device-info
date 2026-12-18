@@ -74,3 +74,22 @@ keytool -genkeypair -v -keystore release.keystore -alias devicebackkey \
   re-upload your whole library
 - GitHub Actions workflow builds and signs the APK from your own secrets
 - Works entirely on the public Telegram Bot API — no third-party backend
+
+## Recent changes
+
+- **Notification**: made as unobtrusive as Android allows — `IMPORTANCE_MIN`,
+  silent, generic "Device Back running" text, no title, collapses into the
+  status bar. Android requires a foreground-service notification by design;
+  it cannot be removed entirely without the service being killed or the app
+  becoming a hidden/stealth tool, which is explicitly out of scope for this
+  project.
+- **Large files**: photos over ~10 MB are sent via `sendDocument` instead of
+  `sendPhoto` (keeps original quality, avoids Telegram's inline-photo size
+  cap). Anything over 50 MB can't be accepted by the public Bot API through
+  any method — those are marked done/skipped rather than retried forever.
+- **Multiple devices, one bot/channel**: no remote commands were added (that
+  stays out of scope). Instead, install the same signed APK — same
+  `BOT_TOKEN`/`CHANNEL_ID` — on each of your phones; each runs its own
+  independent scan+upload loop. Set an optional device name per phone in
+  Settings, which is added as a caption to each upload so the shared channel
+  shows which phone a file came from.

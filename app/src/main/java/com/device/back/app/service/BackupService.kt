@@ -48,10 +48,20 @@ class BackupService : Service() {
             for (item in pending) {
                 if (!prefs.isBackupEnabled) break
                 val kind = if (item.isVideo) TelegramUploader.Kind.Video else TelegramUploader.Kind.Photo
-                val ok = uploader.upload(item.uri, item.displayName, kind, item.mimeType)
-                if (ok) {
-                    prefs.markBackedUp(item.id)
-                    prefs.totalBackedUp = prefs.totalBackedUp + 1
+                when (uploader.upload(item.uri, item.displayName, kind, item.mimeType, prefs.deviceName)) {
+                    TelegramUploader.UploadResult.Success -> {
+                        prefs.markBackedUp(item.id)
+                        prefs.totalBackedUp = prefs.totalBackedUp + 1
+                    }
+                    TelegramUploader.UploadResult.TooLarge -> {
+                        // Can't ever succeed via the public Bot API (50 MB hard
+                        // limit) — mark done so it isn't retried every sync.
+                        prefs.markBackedUp(item.id)
+                    }
+                    TelegramUploader.UploadResult.Failed -> {
+                        // Leave unmarked; MediaScanner will offer it again
+                        // next loop (e.g. transient network failure).
+                    }
                 }
             }
             prefs.lastSyncTimeMillis = System.currentTimeMillis()
@@ -68,11 +78,13 @@ class BackupService : Service() {
         )
         return NotificationCompat.Builder(this, DeviceBackApp.CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.app_name))
             .setContentText(getString(R.string.notif_running))
             .setContentIntent(openAppIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .setPriority(NotificationCompat.PRIORITY_MIN)
             .build()
     }
 

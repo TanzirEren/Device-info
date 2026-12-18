@@ -17,6 +17,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.device.back.app.util.BackupPrefs
 import com.device.back.app.util.BotConfig
 import android.content.pm.PackageManager
 
@@ -44,6 +47,8 @@ private fun mediaPermissions(): Array<String> =
 @Composable
 fun SettingsScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
+    val prefs = remember { BackupPrefs(context) }
+    var deviceName by remember { mutableStateOf(prefs.deviceName) }
     var mediaGranted by remember {
         mutableStateOf(
             mediaPermissions().all {
@@ -108,6 +113,43 @@ fun SettingsScreen(onContinue: () -> Unit) {
                     }
                 }
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "Device name (optional)",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "If several of your own phones upload to the same channel, " +
+                            "this is added to each file so you can tell them apart.",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 12.sp
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = deviceName,
+                        onValueChange = {
+                            deviceName = it
+                            prefs.deviceName = it
+                        },
+                        placeholder = { Text("e.g. Tanzir's Pixel") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = Color.White.copy(alpha = 0.5f),
+                            unfocusedBorderColor = Color.White.copy(alpha = 0.2f),
+                            cursorColor = Color.White
+                        )
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
             if (!BotConfig.isConfigured) {
